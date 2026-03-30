@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Корзина - MyShop{% endblock %}
+
+{% block content %}
+    <main class="container page-content">
+        <section class="cart-page">
+            <div class="cart-page__header">
+                <p class="hero__badge cart-page__badge">Покупки</p>
+                <h1 class="section-title">Корзина</h1>
+                <p class="cart-page__subtitle">Проверьте выбранные товары, количество и общую стоимость заказа.</p>
+                {% if request.user.is_authenticated %}
+                    <p class="account-note">Корзина привязана к аккаунту {{ request.user.username }} и сохранится после выхода с сайта.</p>
+                {% else %}
+                    <p class="account-note">Войдите в аккаунт, чтобы корзина и заказы сохранялись между посещениями.</p>
+                {% endif %}
+            </div>
+
+            {% if cart %}
+                <div class="cart-table-wrap">
+                    <table class="cart-table">
+                        <thead>
+                            <tr>
+                                <th>Изображение</th>
+                                <th>Товар</th>
+                                <th>Количество</th>
+                                <th>Цена</th>
+                                <th>Сумма</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart %}
+                                {% with product=item.product %}
+                                    <tr>
+                                        <td>
+                                            {% if product.image %}
+                                                <img class="cart-table__image" src="{{ product.image.url }}" alt="{{ product.name }}">
+                                            {% else %}
+                                                <div class="placeholder cart-table__placeholder">Нет фото</div>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a class="cart-table__product" href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+                                        </td>
+                                        <td>
+                                            <span class="cart-table__qty">{{ item.quantity }}</span>
+                                        </td>
+                                        <td>{{ item.price }} ₽</td>
+                                        <td><strong>{{ item.total_price }} ₽</strong></td>
+                                        <td>
+                                            <a class="cart-table__remove" href="{% url 'cart:cart_remove' product.id %}">Удалить</a>
+                                        </td>
+                                    </tr>
+                                {% endwith %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="cart-summary">
+                    <div class="cart-summary__total">
+                        <span>Итого</span>
+                        <strong>{{ cart.get_total_price }} ₽</strong>
+                    </div>
+                    <div class="cart-summary__actions">
+                        <a class="hero__link hero__link--secondary" href="{% url 'shop:catalog' %}">Продолжить покупки</a>
+                        {% if request.user.is_authenticated %}
+                            <a class="hero__link" href="{% url 'orders:order_create' %}">Оформить заказ</a>
+                        {% else %}
+                            <a class="hero__link" href="{% url 'accounts:login' %}?next={% url 'orders:order_create' %}">Войти и оформить заказ</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty cart-empty">
+                    <h2>Корзина пуста</h2>
+                    <p>Добавьте товары из каталога, и они появятся здесь.</p>
+                    <a class="hero__link" href="{% url 'shop:catalog' %}">Перейти в каталог</a>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+{% endblock %}

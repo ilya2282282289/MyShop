@@ -1,0 +1,21 @@
+<aside class="sidenav">
+    <p class="sidenav__label">Категории</p>
+    <nav class="sidenav__menu" aria-label="Категории магазина">
+        <a
+            class="sidenav__link {% if not category %}sidenav__link--active{% endif %}"
+            href="{% url 'shop:catalog' %}"
+        >
+            <span class="sidenav__icon sidenav__icon--text">#</span>
+            <span>Все товары</span>
+        </a>
+        {% for item in category_menu %}
+            <a
+                class="sidenav__link {% if category and category.slug == item.slug %}sidenav__link--active{% endif %}"
+                href="{{ item.url }}"
+            >
+                <img class="sidenav__icon" src="{{ item.icon }}" alt="" loading="lazy">
+                <span>{{ item.name }}</span>
+            </a>
+        {% endfor %}
+    </nav>
+</aside>

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Код заказа - MyShop{% endblock %}
+
+{% block content %}
+    <main class="container page-content">
+        <section class="orders-page">
+            <div class="orders-page__hero">
+                <div>
+                    <p class="hero__badge orders-page__badge">QR Order</p>
+                    <h1 class="section-title">Заказ по QR-коду</h1>
+                    <p class="orders-page__subtitle">Эта страница открывается по уникальному коду заказа MyShop, который зашит в QR.</p>
+                </div>
+            </div>
+
+            <article class="orders-card">
+                <div class="orders-card__head">
+                    <div>
+                        <p class="orders-card__eyebrow">Код {{ order.qr_token }}</p>
+                        <h2>{{ order.first_name }} {{ order.last_name }}</h2>
+                    </div>
+                    <div class="orders-card__meta">
+                        <span class="orders-card__status{% if order.paid %} orders-card__status--paid{% endif %}">
+                            {% if order.paid %}Оплачен{% else %}Ожидает оплаты{% endif %}
+                        </span>
+                        <strong>{{ order.get_total_cost }} ₽</strong>
+                    </div>
+                </div>
+
+                <div class="orders-card__grid">
+                    <div class="orders-card__info">
+                        <p><strong>Email:</strong> {{ order.email }}</p>
+                        <p><strong>Адрес:</strong> {{ order.address }}, {{ order.city }}, {{ order.postal_code }}</p>
+                        <p><strong>Дата:</strong> {{ order.created|date:"d.m.Y H:i" }}</p>
+                        <p><strong>Данные в QR:</strong> {{ order.get_qr_payload }}</p>
+                        <div class="orders-card__qr-wrap">
+                            <img class="orders-card__qr" src="{% url 'orders:order_qr' order.qr_token %}" alt="QR code for order {{ order.id }}">
+                        </div>
+                    </div>
+
+                    <div class="orders-card__items">
+                        {% for item in order.items.all %}
+                            <div class="orders-card__item">
+                                <div>
+                                    <strong>{{ item.product.name }}</strong>
+                                    <span>{{ item.quantity }} шт. x {{ item.price }} ₽</span>
+                                </div>
+                                <strong>{{ item.get_cost }} ₽</strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </article>
+        </section>
+    </main>
+{% endblock %}

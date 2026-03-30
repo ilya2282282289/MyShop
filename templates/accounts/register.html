@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация - MyShop{% endblock %}
+
+{% block content %}
+    <main class="container page-content">
+        <section class="account-shell">
+            <div class="account-shell__intro">
+                <p class="hero__badge">Account</p>
+                <h1 class="section-title">Создать аккаунт</h1>
+                <p class="account-shell__subtitle">После регистрации корзина, контактные данные и заказы будут сохраняться за пользователем.</p>
+            </div>
+            <div class="account-card">
+                <form method="post" class="account-form account-form--grid">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="order-form__field{% if field.name == 'email' or field.name == 'address' %} order-form__field--wide{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="order-form__errors">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <button class="hero__link account-form__button" type="submit">Создать аккаунт</button>
+                </form>
+                <p class="account-card__hint">Уже есть аккаунт? <a href="{% url 'accounts:login' %}">Войдите</a>.</p>
+            </div>
+        </section>
+    </main>
+{% endblock %}

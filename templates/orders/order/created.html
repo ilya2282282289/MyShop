@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Заказ оформлен - MyShop{% endblock %}
+
+{% block content %}
+    <main class="container page-content">
+        <section class="order-success">
+            <div class="order-success__glow"></div>
+            <div class="order-success__card">
+                <p class="hero__badge order-success__badge">Order complete</p>
+                <h1 class="section-title">Спасибо за заказ</h1>
+                <p class="order-success__text">Заказ успешно оформлен и уже сохранён в системе. QR-код содержит уникальный код заказа MyShop, связанный с вашим заказом и данными покупателя в базе.</p>
+                <div class="order-success__qr-wrap">
+                    <img class="order-success__qr" src="{% url 'orders:order_qr' order.qr_token %}" alt="QR code for order {{ order.id }}">
+                </div>
+                <div class="order-success__number">
+                    <span>Код MyShop в QR</span>
+                    <strong>{{ order.get_qr_payload }}</strong>
+                </div>
+                <p class="order-success__hint">В QR зашит короткий код формата MyShop. По нему заказ можно распознать и открыть на сайте.</p>
+                <div class="order-success__actions">
+                    <a class="hero__link hero__link--secondary" href="{% url 'orders:order_code_detail' order.qr_token %}">Открыть по коду</a>
+                    <a class="hero__link hero__link--secondary" href="{% url 'orders:order_list' %}">Мои заказы</a>
+                    <a class="hero__link" href="{% url 'shop:catalog' %}">Вернуться в каталог</a>
+                    <a class="hero__link hero__link--secondary" href="{% url 'shop:product_list' %}">На главную</a>
+                </div>
+            </div>
+        </section>
+    </main>
+{% endblock %}

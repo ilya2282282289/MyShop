@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - MyShop{% endblock %}
+
+{% block content %}
+    <main class="container page-content">
+        <article class="detail">
+            <div class="detail__media">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <div class="placeholder">Нет изображения</div>
+                {% endif %}
+            </div>
+            <div class="detail__content">
+                <a class="chip" href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+                <h1>{{ product.name }}</h1>
+                <p class="detail__price">{{ product.price }} ₽</p>
+                <p class="detail__description">В корзине: {{ product.stock }}</p>
+                {% if product.available %}
+                    <span class="status status--ok">В наличии</span>
+                {% else %}
+                    <span class="status status--no">Нет в наличии</span>
+                {% endif %}
+                {% if product.description %}
+                    <p class="detail__description">{{ product.description }}</p>
+                {% endif %}
+
+                {% if product.available %}
+                    <form action="{% url 'cart:cart_add' product.id %}" method="post" class="product-buy-form">
+                        <div class="product-buy-form__select">
+                            {{ cart_product_form.quantity }}
+                        </div>
+                        {{ cart_product_form.update }}
+                        {% csrf_token %}
+                        <button type="submit" class="hero__link product-buy-form__button">
+                            Добавить в корзину
+                        </button>
+                    </form>
+                {% endif %}
+
+                <a class="hero__link hero__link--secondary" href="{% url 'shop:catalog' %}">Назад в каталог</a>
+            </div>
+        </article>
+    </main>
+{% endblock %}

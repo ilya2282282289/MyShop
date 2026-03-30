@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Корзина - MyShop{% endblock %}
+
+{% block content %}
+    <main class="container page-content">
+        <section class="detail">
+            <div class="detail__content" style="width: 100%;">
+                <h1>Корзина</h1>
+
+                {% if cart %}
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="padding: 12px; text-align: left;">Изображение</th>
+                                    <th style="padding: 12px; text-align: left;">Товар</th>
+                                    <th style="padding: 12px; text-align: left;">Количество</th>
+                                    <th style="padding: 12px; text-align: left;">Цена</th>
+                                    <th style="padding: 12px; text-align: left;">Сумма</th>
+                                    <th style="padding: 12px; text-align: left;">Действие</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in cart %}
+                                    {% with product=item.product %}
+                                        <tr style="border-top: 1px solid rgba(255, 255, 255, 0.08);">
+                                            <td style="padding: 12px;">
+                                                {% if product.image %}
+                                                    <img
+                                                        src="{{ product.image.url }}"
+                                                        alt="{{ product.name }}"
+                                                        style="width: 72px; height: 72px; object-fit: cover; border-radius: 12px;"
+                                                    >
+                                                {% else %}
+                                                    <div class="placeholder" style="width: 72px; height: 72px;">Нет фото</div>
+                                                {% endif %}
+                                            </td>
+                                            <td style="padding: 12px;">
+                                                <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+                                            </td>
+                                            <td style="padding: 12px;">{{ item.quantity }}</td>
+                                            <td style="padding: 12px;">{{ item.price }} ₽</td>
+                                            <td style="padding: 12px;">{{ item.total_price }} ₽</td>
+                                            <td style="padding: 12px;">
+                                                <a href="{% url 'cart:cart_remove' product.id %}">Удалить</a>
+                                            </td>
+                                        </tr>
+                                    {% endwith %}
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr style="border-top: 1px solid rgba(255, 255, 255, 0.08);">
+                                    <td colspan="4" style="padding: 12px; text-align: right;"><strong>Итого:</strong></td>
+                                    <td style="padding: 12px;"><strong>{{ cart.get_total_price }} ₽</strong></td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px;">
+                        <a class="hero__link" href="{% url 'shop:catalog' %}">Продолжить покупки</a>
+                        <a class="hero__link" href="#">Оформить заказ</a>
+                    </div>
+                {% else %}
+                    <div class="empty">
+                        <h2>Корзина пуста</h2>
+                        <p>Добавьте товары из каталога.</p>
+                        <a class="hero__link" href="{% url 'shop:catalog' %}">Перейти в каталог</a>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+{% endblock %}

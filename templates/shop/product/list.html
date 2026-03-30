@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}MyShop - Главная{% endblock %}
+
+{% block content %}
+    <header class="hero hero--home">
+        <div class="container home-hero">
+            <div class="home-hero__content">
+                <p class="hero__badge hero__badge--home">Curated Storefront</p>
+                <h1>Главная страница, которая продает атмосферой, а не только товарами</h1>
+                <p class="hero__subtitle">
+                    Мы собрали выразительную витрину с премиальным настроением: графичный первый экран, отобранные категории и хиты, которые выглядят как часть одной коллекции.
+                </p>
+                <div class="home-hero__actions">
+                    <a class="hero__link" href="{% url 'shop:catalog' %}">Открыть витрину</a>
+                    <a class="hero__link hero__link--secondary home-hero__ghost" href="#home-hits">Изучить коллекцию</a>
+                </div>
+                <div class="home-hero__stats">
+                    <div class="home-stat">
+                        <span>Лаконичный выбор</span>
+                        <strong>{{ products|length }}</strong>
+                    </div>
+                    <div class="home-stat">
+                        <span>Категорий</span>
+                        <strong>{{ categories|length }}</strong>
+                    </div>
+                    <div class="home-stat">
+                        <span>Тональность</span>
+                        <strong>Exclusive</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="home-hero__visual">
+                <div class="hero-showcase">
+                    <div class="hero-showcase__card hero-showcase__card--primary">
+                        <p>Выбор недели</p>
+                        {% if products %}
+                            <strong>{{ products.0.name }}</strong>
+                            <span>{{ products.0.price }} ₽ • curated pick</span>
+                        {% else %}
+                            <strong>Трендовые позиции</strong>
+                            <span>Обновляются каждый день</span>
+                        {% endif %}
+                    </div>
+                    <div class="hero-showcase__line"></div>
+                    <div class="hero-showcase__orb"></div>
+                    <div class="hero-showcase__card hero-showcase__card--accent">
+                        <p>Signature flow</p>
+                        <strong>Каталог, корзина, заказ</strong>
+                        <span>Чистый маршрут без перегруза</span>
+                    </div>
+                    <div class="hero-showcase__mini">
+                        <span>Collection mix</span>
+                        <strong>Техника, книги, спорт и стиль в одном ритме</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="home-ribbon home-ribbon--flush">
+            <div class="home-ribbon__item">
+                <strong>Не просто каталог</strong>
+                <span>Главная работает как цифровая витрина и задаёт ощущение бренда с первого экрана.</span>
+            </div>
+            <div class="home-ribbon__item">
+                <strong>Фокус на впечатлении</strong>
+                <span>Ассиметричная композиция и мягкие слои цвета делают страницу запоминаемой.</span>
+            </div>
+            <div class="home-ribbon__item">
+                <strong>Современный luxury-lite</strong>
+                <span>Светлая база, тёмные акценты и янтарные детали добавляют дорогого характера.</span>
+            </div>
+        </section>
+
+        <section class="catalog-layout">
+            {% include "shop/includes/sidenav.html" %}
+
+            <div class="catalog-layout__main">
+                {% if popular_categories %}
+                    <section class="home-section">
+                        <div class="home-section__head">
+                            <div>
+                                <p class="home-section__eyebrow">Collections</p>
+                                <h2 class="section-title">Выберите свою линию интереса</h2>
+                            </div>
+                            <a class="home-section__link" href="{% url 'shop:catalog' %}">Смотреть все категории</a>
+                        </div>
+                        <div class="category-tiles">
+                        {% for item in popular_categories %}
+                            <a class="category-tile" href="{{ item.url }}" style="background: {{ item.background }};">
+                                <img class="category-tile__icon" src="{{ item.icon }}" alt="" loading="lazy">
+                                <span>{{ item.name }}</span>
+                            </a>
+                        {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
+
+                <section id="home-hits" class="home-section">
+                    <div class="home-section__head">
+                        <div>
+                            <p class="home-section__eyebrow">Editorial picks</p>
+                            <h2 class="section-title">Хиты в подаче как у дизайнерской подборки</h2>
+                        </div>
+                        <div class="home-promo-chip">Selected by MyShop</div>
+                    </div>
+                    {% if products %}
+                        <div class="grid">
+                            {% for product in products %}
+                                <article class="card">
+                                    <a class="card__media card__media--link" href="{{ product.get_absolute_url }}">
+                                        {% if product.image %}
+                                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                                        {% else %}
+                                            <div class="placeholder">Нет изображения</div>
+                                        {% endif %}
+                                        <span class="tag">Хит</span>
+                                    </a>
+                                    <div class="card__body">
+                                        <p class="card__category">{{ product.category.name }}</p>
+                                        <h3><a class="card__title-link" href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+                                        {% if product.description %}
+                                            <p class="card__description">{{ product.description|truncatechars:120 }}</p>
+                                        {% endif %}
+                                        <p class="card__description">В корзине: {{ product.stock }}</p>
+                                        <div class="card__bottom">
+                                            <strong>{{ product.price }} ₽</strong>
+                                            <span class="status status--ok">В наличии</span>
+                                        </div>
+                                    </div>
+                                </article>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty">
+                            <h2>Пока нет популярных товаров</h2>
+                            <p>Добавьте товары с флагом "is_popular" в админке.</p>
+                        </div>
+                    {% endif %}
+                </section>
+
+                <section class="home-story">
+                    <div class="home-story__panel home-story__panel--dark">
+                        <p class="home-section__eyebrow home-section__eyebrow--light">Почему покупатели выбирают MyShop</p>
+                        <h2>Покупать должно быть приятно, быстро и понятно с первого экрана</h2>
+                        <p>Мы собрали витрину так, чтобы покупатель сразу увидел интересные категории, хиты продаж и удобный путь к заказу. Без лишнего шума, только то, что помогает выбрать товар и оформить покупку.</p>
+                    </div>
+                    <div class="home-story__panel home-story__panel--light">
+                        <div class="home-feature">
+                            <strong>Быстрый выбор</strong>
+                            <span>Покупатель сразу видит популярные товары и может перейти к нужной категории без долгих поисков.</span>
+                        </div>
+                        <div class="home-feature">
+                            <strong>Понятный путь к покупке</strong>
+                            <span>Каталог, корзина и оформление заказа собраны в простой сценарий, который не путает пользователя.</span>
+                        </div>
+                        <div class="home-feature">
+                            <strong>Доверие и комфорт</strong>
+                            <span>Аккуратная подача, чистые карточки и понятные действия помогают чувствовать себя уверенно при покупке.</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+{% endblock %}

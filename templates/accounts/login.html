@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Вход - MyShop{% endblock %}
+
+{% block content %}
+    <main class="container page-content">
+        <section class="account-shell">
+            <div class="account-shell__intro">
+                <p class="hero__badge">Account</p>
+                <h1 class="section-title">Вход в аккаунт</h1>
+                <p class="account-shell__subtitle">Войдите, чтобы сохранить корзину, оформить заказ и видеть историю покупок.</p>
+            </div>
+            <div class="account-card">
+                <form method="post" class="account-form">
+                    {% csrf_token %}
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
+                    {% for field in form %}
+                        <div class="order-form__field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="order-form__errors">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    {% if form.non_field_errors %}
+                        <div class="order-form__errors">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <button class="hero__link account-form__button" type="submit">Войти</button>
+                </form>
+                <p class="account-card__hint">Нет аккаунта? <a href="{% url 'accounts:register' %}">Создайте его</a>.</p>
+            </div>
+        </section>
+    </main>
+{% endblock %}

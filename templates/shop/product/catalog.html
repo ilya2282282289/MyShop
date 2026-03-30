@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}MyShop - Каталог{% endblock %}
+
+{% block content %}
+    <main class="container page-content">
+        <section class="catalog-layout">
+            {% include "shop/includes/sidenav.html" %}
+
+            <div class="catalog-layout__main">
+                <section class="filters">
+                    <a class="chip {% if not category %}chip--active{% endif %}" href="{% url 'shop:catalog' %}">Все товары</a>
+                    {% for item in category_menu %}
+                        <a class="chip {% if category and category.slug == item.slug %}chip--active{% endif %}" href="{{ item.url }}">
+                            {{ item.name }}
+                        </a>
+                    {% endfor %}
+                </section>
+
+                <section class="catalog-tools">
+                    <form id="catalogFilterForm" method="get" class="catalog-form">
+                        <div class="catalog-search">
+                            <input
+                                type="text"
+                                name="q"
+                                value="{{ query }}"
+                                placeholder="Поиск по названию товара"
+                            >
+                            <button type="submit">Найти</button>
+                            <a class="catalog-reset" href="{% if category %}{{ category.get_absolute_url }}{% else %}{% url 'shop:catalog' %}{% endif %}">Сбросить</a>
+                        </div>
+
+                        <div class="catalog-sort-row">
+                            <span class="catalog-sort-title">Сортировка:</span>
+                            {% for value, label in sort_options %}
+                                <label class="sort-pill {% if sort == value %}sort-pill--active{% endif %}">
+                                    <input type="radio" name="sort" value="{{ value }}" {% if sort == value %}checked{% endif %}>
+                                    <span>{{ label }}</span>
+                                </label>
+                            {% endfor %}
+
+                            <label class="sort-pill sort-pill--check {% if popular_only %}sort-pill--active{% endif %}">
+                                <input type="checkbox" name="popular" value="1" {% if popular_only %}checked{% endif %}>
+                                <span>Только хиты</span>
+                            </label>
+
+                            <button class="catalog-apply" type="submit">Применить</button>
+                        </div>
+                    </form>
+
+                    <p class="catalog-meta">Найдено товаров: {{ page_obj.paginator.count }}</p>
+                </section>
+
+                {% if not category and not query and popular_categories %}
+                    <section class="category-tiles">
+                        {% for item in popular_categories %}
+                            <a class="category-tile" href="{{ item.url }}" style="background: {{ item.background }};">
+                                <img class="category-tile__icon" src="{{ item.icon }}" alt="" loading="lazy">
+                                <span>{{ item.name }}</span>
+                            </a>
+                        {% endfor %}
+                    </section>
+                {% endif %}
+
+                <section>
+                    {% if products %}
+                        <div class="grid">
+                            {% for product in products %}
+                                <article class="card">
+                                    <a class="card__media card__media--link" href="{{ product.get_absolute_url }}">
+                                        {% if product.image %}
+                                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                                        {% else %}
+                                            <div class="placeholder">Нет изображения</div>
+                                        {% endif %}
+                                        {% if product.is_popular %}
+                                            <span class="tag">Хит</span>
+                                        {% endif %}
+                                    </a>
+                                    <div class="card__body">
+                                        <p class="card__category">{{ product.category.name }}</p>
+                                        <h3><a class="card__title-link" href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+                                        {% if product.description %}
+                                            <p class="card__description">{{ product.description|truncatechars:110 }}</p>
+                                        {% endif %}
+                                        <p class="card__description">В корзине: {{ product.stock }}</p>
+                                        <div class="card__bottom">
+                                            <strong>{{ product.price }} ₽</strong>
+                                            <a class="card__button" href="{{ product.get_absolute_url }}">Подробнее</a>
+                                        </div>
+                                    </div>
+                                </article>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty">
+                            <h2>Товары не найдены</h2>
+                            <p>Измените параметры поиска или фильтры.</p>
+                        </div>
+                    {% endif %}
+                </section>
+
+                {% if page_obj.paginator.num_pages > 1 %}
+                    <nav class="pagination" aria-label="Пагинация">
+                        {% if page_obj.has_previous %}
+                            <a class="pagination__arrow" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">Назад</a>
+                        {% endif %}
+
+                        {% for page_num in page_numbers %}
+                            <a
+                                class="pagination__link {% if page_obj.number == page_num %}pagination__link--active{% endif %}"
+                                href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_num }}"
+                            >
+                                {{ page_num }}
+                            </a>
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <a class="pagination__arrow" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Вперед</a>
+                        {% endif %}
+                    </nav>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+{% endblock %}

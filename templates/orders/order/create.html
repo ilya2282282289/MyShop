@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Оформление заказа - MyShop{% endblock %}
+
+{% block content %}
+    <main class="container page-content">
+        <section class="order-page">
+            <div class="order-page__intro">
+                <div class="order-page__intro-copy">
+                    <p class="hero__badge order-page__badge">Checkout</p>
+                    <h1 class="section-title">Оформление заказа</h1>
+                    <p class="order-page__subtitle">Проверьте выбранные товары, заполните данные для доставки и подтвердите покупку в один шаг.</p>
+                    <p class="account-note">Заказ будет сохранен в аккаунте {{ request.user.username }}, а контактные данные обновят профиль автоматически.</p>
+                </div>
+                <div class="order-page__highlights">
+                    <div class="order-highlight">
+                        <span>Позиций</span>
+                        <strong>{{ cart|length }}</strong>
+                    </div>
+                    <div class="order-highlight">
+                        <span>Сумма</span>
+                        <strong>{{ cart.get_total_price }} ₽</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-layout">
+                <aside class="order-card order-card--summary">
+                    <div class="order-card__top">
+                        <div>
+                            <p class="order-card__eyebrow">Состав корзины</p>
+                            <h2>Ваш заказ</h2>
+                        </div>
+                        <a class="order-card__edit" href="{% url 'cart:cart_detail' %}">Изменить</a>
+                    </div>
+                    <div class="order-list">
+                        {% for item in cart %}
+                            <div class="order-list__item">
+                                <div class="order-list__copy">
+                                    <strong>{{ item.product.name }}</strong>
+                                    <span>{{ item.quantity }} шт. x {{ item.price }} ₽</span>
+                                </div>
+                                <strong class="order-list__price">{{ item.total_price }} ₽</strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="order-total">
+                        <span>Итого</span>
+                        <strong>{{ cart.get_total_price }} ₽</strong>
+                    </div>
+                    <p class="order-note">После подтверждения корзина будет очищена, а заказ появится в истории вашего аккаунта и в панели администратора.</p>
+                </aside>
+
+                <div class="order-card order-card--form">
+                    <div class="order-card__top">
+                        <div>
+                            <p class="order-card__eyebrow">Контактные данные</p>
+                            <h2>Данные покупателя</h2>
+                        </div>
+                    </div>
+                    <form method="post" class="order-form">
+                        {% csrf_token %}
+                        <div class="order-form__grid">
+                            {% for field in form %}
+                                <div class="order-form__field{% if field.name == 'address' %} order-form__field--wide{% endif %}{% if field.name == 'email' %} order-form__field--wide{% endif %}">
+                                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.help_text %}
+                                        <small class="order-form__help">{{ field.help_text }}</small>
+                                    {% endif %}
+                                    {% if field.errors %}
+                                        <div class="order-form__errors">{{ field.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="order-form__footer">
+                            <p class="order-form__caption">Нажимая кнопку, вы подтверждаете создание заказа на сумму {{ cart.get_total_price }} ₽.</p>
+                            <button class="hero__link order-form__button" type="submit">Подтвердить заказ</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Обратная связь - MyShop{% endblock %}
+
+{% block content %}
+    <main class="container page-content">
+        <section class="feedback-page">
+            <div class="feedback-page__intro">
+                <p class="hero__badge">Мы на связи</p>
+                <h1 class="section-title">Обратная связь</h1>
+                <p class="cart-page__subtitle">
+                    Оставьте сообщение, и магазин отправит письмо на настроенный email.
+                </p>
+            </div>
+
+            <form method="post" class="feedback-form">
+                {% csrf_token %}
+                <div class="feedback-form__grid">
+                    <div class="feedback-form__field">
+                        <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                        {{ form.name }}
+                        {{ form.name.errors }}
+                    </div>
+                    <div class="feedback-form__field">
+                        <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                        {{ form.email }}
+                        {{ form.email.errors }}
+                    </div>
+                </div>
+
+                <div class="feedback-form__field">
+                    <label for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>
+                    {{ form.subject }}
+                    {{ form.subject.errors }}
+                </div>
+
+                <div class="feedback-form__field">
+                    <label for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
+                    {{ form.message }}
+                    {{ form.message.errors }}
+                </div>
+
+                <button type="submit" class="hero__link feedback-form__button">Отправить сообщение</button>
+            </form>
+        </section>
+    </main>
+{% endblock %}
