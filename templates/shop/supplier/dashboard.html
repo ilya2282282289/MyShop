@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Товары поставщика - MyShop{% endblock %}
+
+{% block content %}
+    <main class="container page-content">
+        <section class="orders-page">
+            <div class="orders-page__hero">
+                <div>
+                    <p class="hero__badge orders-page__badge">Поставщик</p>
+                    <h1 class="section-title">Товары и продажи</h1>
+                    <p class="orders-page__subtitle">Управляйте своими товарами, видимостью в каталоге и смотрите статистику продаж.</p>
+                </div>
+                <a class="hero__link" href="{% url 'shop:supplier_product_add' %}">Добавить товар</a>
+            </div>
+
+            <div class="account-profile__grid">
+                <div class="account-card">
+                    <div class="account-order-list">
+                        <div class="account-order-list__item">
+                            <div><strong>Всего товаров</strong></div>
+                            <strong>{{ totals.total_products }}</strong>
+                        </div>
+                        <div class="account-order-list__item">
+                            <div><strong>Открыты</strong></div>
+                            <strong>{{ totals.active_products }}</strong>
+                        </div>
+                        <div class="account-order-list__item">
+                            <div><strong>Скрыты</strong></div>
+                            <strong>{{ totals.hidden_products }}</strong>
+                        </div>
+                        <div class="account-order-list__item">
+                            <div><strong>Продано штук</strong></div>
+                            <strong>{{ totals.total_sold }}</strong>
+                        </div>
+                        <div class="account-order-list__item">
+                            <div><strong>Выручка</strong></div>
+                            <strong>{{ totals.total_revenue }} ₽</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="account-card">
+                    <div class="order-card__top">
+                        <div>
+                            <p class="order-card__eyebrow">Каталог</p>
+                            <h2>Ваши товары</h2>
+                        </div>
+                    </div>
+                    {% if products %}
+                        <div class="account-order-list">
+                            {% for product in products %}
+                                <div class="account-order-list__item">
+                                    <div>
+                                        <strong>{{ product.name }}</strong>
+                                        <span>
+                                            {{ product.category.name }} |
+                                            {% if product.available %}открыт{% else %}скрыт{% endif %} |
+                                            остаток: {{ product.stock }} |
+                                            продано: {{ product.sold_quantity }} |
+                                            заказов: {{ product.total_orders }}
+                                        </span>
+                                        <span>{{ product.revenue }} ₽</span>
+                                    </div>
+                                    <div>
+                                        <a class="order-card__edit" href="{% url 'shop:supplier_product_edit' product.id %}">Редактировать</a>
+                                        <a class="order-card__edit" href="{% url 'shop:supplier_product_toggle' product.id %}">
+                                            {% if product.available %}Скрыть{% else %}Открыть{% endif %}
+                                        </a>
+                                        <form method="post" action="{% url 'shop:supplier_product_delete' product.id %}" style="display: inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="order-card__edit order-card__edit--danger" onclick="return confirm('Удалить товар {{ product.name|escapejs }}?');">
+                                                Удалить
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="account-card__hint">Пока нет товаров. Добавьте первый товар, чтобы начать продажи.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+    </main>
+{% endblock %}

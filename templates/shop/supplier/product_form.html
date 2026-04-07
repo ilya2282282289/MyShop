@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - MyShop{% endblock %}
+
+{% block content %}
+    <main class="container page-content">
+        <section class="account-shell">
+            <div class="account-shell__intro">
+                <p class="hero__badge">Поставщик</p>
+                <h1 class="section-title">{{ page_title }}</h1>
+                <p class="account-shell__subtitle">Редактировать эти поля может только поставщик, которому принадлежит товар.</p>
+            </div>
+            <div class="account-card">
+                <form method="post" enctype="multipart/form-data" class="account-form account-form--grid">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="order-form__field{% if field.name == 'description' or field.name == 'name' or field.name == 'slug' %} order-form__field--wide{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="order-form__errors">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    {% if form.non_field_errors %}
+                        <div class="order-form__errors">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <button class="hero__link account-form__button" type="submit">{{ submit_label }}</button>
+                </form>
+                <p class="account-card__hint"><a href="{% url 'shop:supplier_dashboard' %}">Назад к товарам поставщика</a></p>
+            </div>
+        </section>
+    </main>
+{% endblock %}

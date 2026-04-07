@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}MyShop{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'shop/css/shop.css' %}?v=20260330-1">
+    <link rel="stylesheet" href="{% static 'shop/css/shop.css' %}?v=20260330-2">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -17,9 +17,14 @@
                 <a href="{% url 'shop:catalog' %}">Каталог</a>
                 <a href="{% url 'cart:cart_detail' %}">Корзина ({{ cart|length }})</a>
                 {% if request.user.is_authenticated %}
+                    {% if is_supplier_account %}
+                        <a href="{% url 'shop:supplier_dashboard' %}">Товары поставщика</a>
+                    {% endif %}
                     <a href="{% url 'accounts:profile' %}">Аккаунт</a>
                     <a href="{% url 'accounts:logout' %}">Выйти</a>
                 {% else %}
+                    <a href="{% url 'accounts:register' %}">Регистрация</a>
+                    <a href="{% url 'accounts:supplier_register' %}">Поставщикам</a>
                     <a href="{% url 'accounts:login' %}">Вход</a>
                 {% endif %}
             </nav>
@@ -38,7 +43,7 @@
 
     <footer class="site-footer">
         <div class="container">
-            <p>MyShop - online store template on Django</p>
+            <p>MyShop - интернет-магазин на Django</p>
             <a class="footer-feedback" href="{% url 'shop:feedback' %}">Обратная связь</a>
         </div>
     </footer>

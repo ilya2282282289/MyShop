@@ -6,9 +6,9 @@
     <main class="container page-content">
         <section class="account-shell">
             <div class="account-shell__intro">
-                <p class="hero__badge">Account</p>
+                <p class="hero__badge">Аккаунт</p>
                 <h1 class="section-title">Создать аккаунт</h1>
-                <p class="account-shell__subtitle">После регистрации корзина, контактные данные и заказы будут сохраняться за пользователем.</p>
+                <p class="account-shell__subtitle">Обычная регистрация покупателя для заказов, корзины и сохранения личных данных.</p>
             </div>
             <div class="account-card">
                 <form method="post" class="account-form account-form--grid">
@@ -22,9 +22,13 @@
                             {% endif %}
                         </div>
                     {% endfor %}
+                    {% if form.non_field_errors %}
+                        <div class="order-form__errors">{{ form.non_field_errors }}</div>
+                    {% endif %}
                     <button class="hero__link account-form__button" type="submit">Создать аккаунт</button>
                 </form>
-                <p class="account-card__hint">Уже есть аккаунт? <a href="{% url 'accounts:login' %}">Войдите</a>.</p>
+                <p class="account-card__hint">Нужен аккаунт поставщика? <a href="{% url 'accounts:supplier_register' %}">Зарегистрироваться как поставщик</a>.</p>
+                <p class="account-card__hint">Уже есть аккаунт? <a href="{% url 'accounts:login' %}">Войти</a>.</p>
             </div>
         </section>
     </main>

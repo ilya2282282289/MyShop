@@ -6,9 +6,9 @@
     <main class="container page-content">
         <section class="account-shell">
             <div class="account-shell__intro">
-                <p class="hero__badge">Account</p>
-                <h1 class="section-title">Вход в аккаунт</h1>
-                <p class="account-shell__subtitle">Войдите, чтобы сохранить корзину, оформить заказ и видеть историю покупок.</p>
+                <p class="hero__badge">Аккаунт</p>
+                <h1 class="section-title">Вход</h1>
+                <p class="account-shell__subtitle">Одна форма входа для обычных покупателей и поставщиков.</p>
             </div>
             <div class="account-card">
                 <form method="post" class="account-form">
@@ -30,7 +30,8 @@
                     {% endif %}
                     <button class="hero__link account-form__button" type="submit">Войти</button>
                 </form>
-                <p class="account-card__hint">Нет аккаунта? <a href="{% url 'accounts:register' %}">Создайте его</a>.</p>
+                <p class="account-card__hint">Нет аккаунта? <a href="{% url 'accounts:register' %}">Создать аккаунт покупателя</a>.</p>
+                <p class="account-card__hint">Вы поставщик? <a href="{% url 'accounts:supplier_register' %}">Создать аккаунт поставщика</a>.</p>
             </div>
         </section>
     </main>

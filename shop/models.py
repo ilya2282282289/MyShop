@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.urls import reverse
 
@@ -18,6 +19,13 @@ class Category(models.Model):
 
 
 class Product(models.Model):
+    supplier = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="supplier_products",
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True,
+    )
     category = models.ForeignKey(
         Category,
         related_name="products",

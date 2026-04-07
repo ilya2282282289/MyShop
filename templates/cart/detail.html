@@ -10,11 +10,24 @@
                 <h1 class="section-title">Корзина</h1>
                 <p class="cart-page__subtitle">Проверьте выбранные товары, количество и общую стоимость заказа.</p>
                 {% if request.user.is_authenticated %}
-                    <p class="account-note">Корзина привязана к аккаунту {{ request.user.username }} и сохранится после выхода с сайта.</p>
+                    <p class="account-note">Корзина привязана к аккаунту {{ request.user.username }} и сохранится для следующих посещений.</p>
                 {% else %}
-                    <p class="account-note">Войдите в аккаунт, чтобы корзина и заказы сохранялись между посещениями.</p>
+                    <p class="account-note">Войдите в аккаунт, чтобы сохранить корзину, оформить заказ и видеть историю покупок.</p>
                 {% endif %}
             </div>
+
+            {% if not request.user.is_authenticated %}
+                <div class="cart-login-callout">
+                    <div>
+                        <strong>Вы сейчас не вошли в аккаунт</strong>
+                        <p>Авторизуйтесь, чтобы сохранить корзину, оформить заказ и использовать ваши данные автоматически при покупке.</p>
+                    </div>
+                    <div class="cart-login-callout__actions">
+                        <a class="hero__link" href="{% url 'accounts:login' %}?next={% url 'cart:cart_detail' %}">Войти в аккаунт</a>
+                        <a class="hero__link hero__link--secondary" href="{% url 'accounts:register' %}">Создать аккаунт</a>
+                    </div>
+                </div>
+            {% endif %}
 
             {% if cart %}
                 <div class="cart-table-wrap">

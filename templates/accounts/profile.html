@@ -7,9 +7,15 @@
         <section class="account-profile">
             <div class="orders-page__hero">
                 <div>
-                    <p class="hero__badge orders-page__badge">Profile</p>
+                    <p class="hero__badge orders-page__badge">{% if profile_obj.is_supplier %}Поставщик{% else %}Профиль{% endif %}</p>
                     <h1 class="section-title">Аккаунт {{ request.user.username }}</h1>
-                    <p class="orders-page__subtitle">Здесь можно обновить данные покупателя. Они будут автоматически подставляться при оформлении заказа.</p>
+                    <p class="orders-page__subtitle">
+                        {% if profile_obj.is_supplier %}
+                            Здесь можно обновить данные компании и перейти в раздел управления товарами поставщика.
+                        {% else %}
+                            Здесь можно обновить данные покупателя, которые используются при оформлении заказа.
+                        {% endif %}
+                    </p>
                 </div>
             </div>
 
@@ -17,14 +23,14 @@
                 <div class="account-card">
                     <div class="order-card__top">
                         <div>
-                            <p class="order-card__eyebrow">Личные данные</p>
-                            <h2>Профиль</h2>
+                            <p class="order-card__eyebrow">Данные профиля</p>
+                            <h2>{% if profile_obj.is_supplier %}Профиль поставщика{% else %}Профиль покупателя{% endif %}</h2>
                         </div>
                     </div>
                     <form method="post" class="account-form account-form--grid">
                         {% csrf_token %}
                         {% for field in form %}
-                            <div class="order-form__field{% if field.name == 'email' or field.name == 'address' %} order-form__field--wide{% endif %}">
+                            <div class="order-form__field{% if field.name == 'email' or field.name == 'address' or field.name == 'company_name' or field.name == 'company_address' %} order-form__field--wide{% endif %}">
                                 <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                                 {{ field }}
                                 {% if field.errors %}
@@ -35,6 +41,30 @@
                         <button class="hero__link account-form__button" type="submit">Сохранить профиль</button>
                     </form>
                 </div>
+
+                {% if profile_obj.is_supplier %}
+                    <div class="account-card">
+                        <div class="order-card__top">
+                            <div>
+                                <p class="order-card__eyebrow">Инструменты поставщика</p>
+                                <h2>Товары и продажи</h2>
+                            </div>
+                        </div>
+                        <p class="account-card__hint">Только поставщики могут открыть этот раздел. Здесь можно добавлять, редактировать, скрывать и снова открывать товары, а также смотреть статистику продаж.</p>
+                        <a class="hero__link" href="{% url 'shop:supplier_dashboard' %}">Открыть товары поставщика</a>
+                    </div>
+                {% else %}
+                    <div class="account-card">
+                        <div class="order-card__top">
+                            <div>
+                                <p class="order-card__eyebrow">Аккаунт поставщика</p>
+                                <h2>Нужен доступ продавца?</h2>
+                            </div>
+                        </div>
+                        <p class="account-card__hint">Обычные покупатели не имеют доступа к кабинету поставщика. Эти возможности доступны только после отдельной регистрации поставщика.</p>
+                        <a class="hero__link" href="{% url 'accounts:supplier_register' %}">Создать аккаунт поставщика</a>
+                    </div>
+                {% endif %}
 
                 <div class="account-card">
                     <div class="order-card__top">
@@ -57,7 +87,7 @@
                             {% endfor %}
                         </div>
                     {% else %}
-                        <p class="account-card__hint">У вас пока нет заказов. После первой покупки история появится здесь.</p>
+                        <p class="account-card__hint">Заказов пока нет.</p>
                     {% endif %}
                 </div>
 
@@ -69,7 +99,7 @@
                                 <h2>Админка</h2>
                             </div>
                         </div>
-                        <p class="account-card__hint">У этого аккаунта есть права доступа к панели администратора Django.</p>
+                        <p class="account-card__hint">У этого аккаунта есть доступ к Django admin.</p>
                         <a class="hero__link" href="/admin/">Открыть админку</a>
                     </div>
                 {% endif %}
