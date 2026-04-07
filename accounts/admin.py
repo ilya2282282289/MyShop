@@ -5,6 +5,6 @@ from .models import Profile
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
-    list_display = ["user", "city", "postal_code"]
-    search_fields = ["user__username", "user__email", "city", "postal_code"]
-
+    list_display = ["user", "is_supplier", "company_name", "city", "postal_code"]
+    list_filter = ["is_supplier", "city"]
+    search_fields = ["user__username", "user__email", "company_name", "city", "postal_code"]

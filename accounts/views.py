@@ -5,26 +5,49 @@ from django.shortcuts import redirect, render
 
 from myshop.cart.cart import Cart
 
-from .forms import ProfileForm, StyledAuthenticationForm, UserRegistrationForm
+from .forms import (
+    ProfileForm,
+    StyledAuthenticationForm,
+    SupplierRegistrationForm,
+    UserRegistrationForm,
+)
 from .models import Profile
 
 
-def register(request):
+def _register_user(request, form_class, template_name, success_message):
     if request.user.is_authenticated:
         return redirect("accounts:profile")
 
     if request.method == "POST":
-        form = UserRegistrationForm(request.POST)
+        form = form_class(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
             Cart(request).merge_session_cart()
-            messages.success(request, "Аккаунт создан. Ваши данные и корзина сохранены.")
+            messages.success(request, success_message)
             return redirect("accounts:profile")
     else:
-        form = UserRegistrationForm()
+        form = form_class()
 
-    return render(request, "accounts/register.html", {"form": form})
+    return render(request, template_name, {"form": form})
+
+
+def register(request):
+    return _register_user(
+        request,
+        UserRegistrationForm,
+        "accounts/register.html",
+        "Аккаунт успешно создан.",
+    )
+
+
+def supplier_register(request):
+    return _register_user(
+        request,
+        SupplierRegistrationForm,
+        "accounts/register_supplier.html",
+        "Аккаунт поставщика успешно создан.",
+    )
 
 
 def login_view(request):
@@ -82,6 +105,6 @@ def profile(request):
         {
             "form": form,
             "recent_orders": orders,
+            "profile_obj": profile,
         },
     )
-
